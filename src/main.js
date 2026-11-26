@@ -86,6 +86,7 @@ const state = {
   lastEmitted: null,
   gap: 0,
   output: '',
+  mirrored: false,
 };
 
 let modelPromise = null;
@@ -408,6 +409,16 @@ async function startCamera() {
     });
     video.srcObject = state.stream;
     await video.play();
+    
+    // Apply mirror effect if enabled
+    if (state.mirrored) {
+      video.style.transform = 'scaleX(-1)';
+      ui.mirrorToggle.checked = true;
+    } else {
+      video.style.transform = 'none';
+      ui.mirrorToggle.checked = false;
+    }
+    
     ui.placeholder.classList.add('hidden');
 
     if (!state.detector) state.detector = await initDetector();
@@ -447,6 +458,18 @@ function switchCamera() {
   }
 }
 
+function toggleMirror() {
+  state.mirrored = !state.mirrored;
+  ui.start.title = state.mirrored ? 'Mirror on' : 'Mirror off';
+  
+  // Apply CSS transform to video element
+  if (state.mirrored) {
+    video.style.transform = 'scaleX(-1)';
+  } else {
+    video.style.transform = 'none';
+  }
+}
+
 function loop() {
   if (!state.running) return;
   const now = performance.now();
@@ -482,6 +505,7 @@ function resizeOverlay() {
 function bindEvents() {
   ui.start.addEventListener('click', startCamera);
   ui.cameraSelect.addEventListener('change', switchCamera);
+  ui.mirrorToggle.addEventListener('change', toggleMirror);
   video.addEventListener('loadedmetadata', resizeOverlay);
 
   ui.lightboxClose.addEventListener('click', closeLightbox);
