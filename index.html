@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignSpeak — Sign to Text to Speech</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">✋</span>
+        <div>
+          <h1>SignSpeak</h1>
+          <p class="tagline">ASL fingerspelling → text → speech, live</p>
+        </div>
+      </div>
+      <button id="btnStart" class="primary">Start camera</button>
+    </header>
+
+    <main class="layout">
+      <!-- Camera panel -->
+      <section class="panel camera-panel">
+        <div class="video-wrap">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div id="placeholder" class="placeholder">
+            <p>Camera off</p>
+            <span>Click “Start camera” and allow access.</span>
+          </div>
+          <div id="currentSign" class="current-sign" aria-live="polite">–</div>
+        </div>
+        <div class="stability">
+          <div id="stabilityBar" class="stability-bar"></div>
+        </div>
+        <p id="status" class="status">Idle</p>
+        <details class="legend">
+          <summary>Model classes — ASL alphabet A–Z, del, nothing, open palm = space</summary>
+          <div id="legendGrid" class="legend-grid"></div>
+        </details>
+      </section>
+
+      <!-- Output panel -->
+      <section class="panel output-panel">
+        <div class="output-head">
+          <h2>Transcript</h2>
+          <div class="output-actions">
+            <button id="btnSpace" title="Insert space">Space</button>
+            <button id="btnBack" title="Delete last character">⌫</button>
+            <button id="btnClear" title="Clear transcript">Clear</button>
+            <button id="btnSpeak" class="primary" title="Speak the full transcript">🔊 Speak sentence</button>
+            <button id="btnStop" title="Stop speaking">■ Stop</button>
+          </div>
+        </div>
+
+        <textarea
+          id="output"
+          class="output"
+          placeholder="Recognised signs appear here. You can also type to edit, then press Speak."
+          spellcheck="false"
+        ></textarea>
+
+        <div id="suggestions" class="suggestions"></div>
+
+        <div class="manual-row">
+          <input
+            id="manualInput"
+            type="text"
+            placeholder="Type text to speak, then press Enter…"
+          />
+          <button id="btnSpeakManual">Speak text</button>
+        </div>
+
+        <div class="controls">
+          <label class="control">
+            <span>Auto-speak</span>
+            <select id="autoSpeak">
+              <option value="words" selected>Each word</option>
+              <option value="letters">Each letter</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+
+          <label class="control">
+            <span>Voice</span>
+            <select id="voiceSelect"></select>
+          </label>
+
+          <label class="control">
+            <span>Hold to confirm <b id="holdVal">8 frames</b></span>
+            <input id="hold" type="range" min="4" max="18" step="1" value="8" />
+          </label>
+
+          <label class="control">
+            <span>Rate <b id="rateVal">1.0</b></span>
+            <input id="rate" type="range" min="0.5" max="1.8" step="0.1" value="1" />
+          </label>
+
+          <label class="control">
+            <span>Pitch <b id="pitchVal">1.0</b></span>
+            <input id="pitch" type="range" min="0" max="2" step="0.1" value="1" />
+          </label>
+        </div>
+
+        <p id="error" class="error" role="alert"></p>
+      </section>
+
+      <!-- Learn / reference gallery -->
+      <section class="panel learn-panel">
+        <div class="output-head">
+          <h2>Learn the signs</h2>
+          <span class="muted-note">Tap a card to enlarge · public-domain handshapes</span>
+        </div>
+        <div id="signGrid" class="sign-grid" aria-label="ASL alphabet reference"></div>
+      </section>
+    </main>
+
+    <div id="lightbox" class="lightbox" hidden>
+      <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Close">✕</button>
+      <figure>
+        <img id="lightboxImg" alt="" />
+        <figcaption id="lightboxCap"></figcaption>
+      </figure>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "sign-speak",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser-based sign language to text and speech translator (MVP).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "fetch-signs": "node scripts/fetch-signs.mjs"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
