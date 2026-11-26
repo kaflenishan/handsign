@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // Relative base so the build works at a subpath (GitHub Pages /handsign/)
+  // as well as at the domain root.
+  base: './',
   server: {
     host: true,
     allowedHosts: true,

@@ -2,8 +2,9 @@ import * as tf from '@tensorflow/tfjs';
 
 // Pre-trained ASL classifier (TensorFlow.js layers model trained on MediaPipe
 // hand landmarks). Model + scaler live in public/models/asl/.
-const MODEL_URL = '/models/asl/model.json';
-const SCALER_URL = '/models/asl/minmax_scaler.json';
+const BASE = import.meta.env.BASE_URL;
+const MODEL_URL = `${BASE}models/asl/model.json`;
+const SCALER_URL = `${BASE}models/asl/minmax_scaler.json`;
 
 // Class order comes from sklearn LabelEncoder over the dataset folder names,
 // sorted alphabetically: A..Z, then "del", "nothing", "space" (29 classes total).
