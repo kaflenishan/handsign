@@ -73,6 +73,7 @@ const ui = {
   lightboxImg: el('lightboxImg'),
   lightboxCap: el('lightboxCap'),
   lightboxClose: el('lightboxClose'),
+  cameraSelect: el('cameraSelect'),
 };
 
 const state = {
@@ -391,6 +392,8 @@ async function initDetector() {
   }
 }
 
+let currentFacing = 'user';
+
 async function startCamera() {
   setError('');
   try {
@@ -400,7 +403,7 @@ async function startCamera() {
     }
     setStatus('Requesting camera…');
     state.stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: 'user' },
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: currentFacing },
       audio: false,
     });
     video.srcObject = state.stream;
@@ -422,6 +425,25 @@ async function startCamera() {
         : `Could not start camera: ${err?.message || err}`
     );
     setStatus('Camera not running.');
+  }
+}
+
+function switchCamera() {
+  // Toggle between front (user) and back (environment)
+  currentFacing = currentFacing === 'user' ? 'environment' : 'user';
+  ui.cameraSelect.value = currentFacing;
+
+  // If camera is running, stop and restart with new facing mode
+  if (state.running) {
+    state.running = false;
+    ui.start.textContent = 'Start camera';
+    ui.start.disabled = false;
+    // Stop existing stream
+    if (state.stream) {
+      state.stream.getTracks().forEach(track => track.stop());
+    }
+    // Restart camera
+    startCamera();
   }
 }
 
@@ -459,6 +481,7 @@ function resizeOverlay() {
 
 function bindEvents() {
   ui.start.addEventListener('click', startCamera);
+  ui.cameraSelect.addEventListener('change', switchCamera);
   video.addEventListener('loadedmetadata', resizeOverlay);
 
   ui.lightboxClose.addEventListener('click', closeLightbox);
