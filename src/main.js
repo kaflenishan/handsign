@@ -407,16 +407,6 @@ async function startCamera() {
     });
     video.srcObject = state.stream;
     await video.play();
-    
-    // Apply mirror effect if enabled
-    if (state.mirrored) {
-      video.style.transform = 'scaleX(-1)';
-      ui.mirrorToggle.checked = true;
-    } else {
-      video.style.transform = 'none';
-      ui.mirrorToggle.checked = false;
-    }
-    
     ui.placeholder.classList.add('hidden');
 
     if (!state.detector) state.detector = await initDetector();
