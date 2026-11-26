@@ -89,6 +89,8 @@ const state = {
   mirrored: false,
 };
 
+let currentFacing = 'user';
+
 let modelPromise = null;
 
 function ensureModel() {
@@ -125,7 +127,7 @@ async function renderSigns() {
   ui.signGrid.innerHTML = '';
   let local = new Set();
   try {
-    const res = await fetch(`${import.meta.env.BASE_URL}signs/manifest.json`, { cache: 'no-store' });
+    const res = await fetch('/signs/manifest.json', { cache: 'no-store' });
     if (res.ok) {
       const list = await res.json();
       if (Array.isArray(list)) local = new Set(list);
@@ -146,9 +148,7 @@ async function renderSigns() {
     img.alt = `ASL handshape for ${letter}`;
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.src = local.has(letter)
-      ? `${import.meta.env.BASE_URL}signs/${letter}.svg`
-      : SIGN_URLS[letter];
+    img.src = local.has(letter) ? `/signs/${letter}.svg` : SIGN_URLS[letter];
     img.addEventListener('error', () => {
       if (!img.dataset.fallback && img.src !== SIGN_URLS[letter]) {
         img.dataset.fallback = '1';
@@ -393,8 +393,6 @@ async function initDetector() {
   }
 }
 
-let currentFacing = 'user';
-
 async function startCamera() {
   setError('');
   try {
@@ -460,18 +458,6 @@ function switchCamera() {
   }
 }
 
-function toggleMirror() {
-  state.mirrored = !state.mirrored;
-  ui.start.title = state.mirrored ? 'Mirror on' : 'Mirror off';
-  
-  // Apply CSS transform to video element
-  if (state.mirrored) {
-    video.style.transform = 'scaleX(-1)';
-  } else {
-    video.style.transform = 'none';
-  }
-}
-
 function loop() {
   if (!state.running) return;
   const now = performance.now();
@@ -507,7 +493,6 @@ function resizeOverlay() {
 function bindEvents() {
   ui.start.addEventListener('click', startCamera);
   ui.cameraBtn.addEventListener('click', switchCamera);
-  ui.mirrorToggle.addEventListener('change', toggleMirror);
   video.addEventListener('loadedmetadata', resizeOverlay);
 
   ui.lightboxClose.addEventListener('click', closeLightbox);
