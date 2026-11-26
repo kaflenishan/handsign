@@ -73,7 +73,7 @@ const ui = {
   lightboxImg: el('lightboxImg'),
   lightboxCap: el('lightboxCap'),
   lightboxClose: el('lightboxClose'),
-  cameraSelect: el('cameraSelect'),
+  cameraBtn: el('cameraBtn'),
 };
 
 const state = {
@@ -442,7 +442,9 @@ async function startCamera() {
 function switchCamera() {
   // Toggle between front (user) and back (environment)
   currentFacing = currentFacing === 'user' ? 'environment' : 'user';
-  ui.cameraSelect.value = currentFacing;
+
+  // Update button text
+  ui.cameraBtn.textContent = currentFacing === 'user' ? 'Front' : 'Back';
 
   // If camera is running, stop and restart with new facing mode
   if (state.running) {
@@ -504,7 +506,7 @@ function resizeOverlay() {
 
 function bindEvents() {
   ui.start.addEventListener('click', startCamera);
-  ui.cameraSelect.addEventListener('change', switchCamera);
+  ui.cameraBtn.addEventListener('click', switchCamera);
   ui.mirrorToggle.addEventListener('change', toggleMirror);
   video.addEventListener('loadedmetadata', resizeOverlay);
 
