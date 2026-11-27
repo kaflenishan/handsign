@@ -74,6 +74,7 @@ const ui = {
   lightboxCap: el('lightboxCap'),
   lightboxClose: el('lightboxClose'),
   cameraBtn: el('cameraBtn'),
+  videoSuggestions: el('videoSuggestions'),
 };
 
 const state = {
@@ -225,6 +226,7 @@ function currentWord() {
 
 function updateSuggestions() {
   ui.suggestions.innerHTML = '';
+  ui.videoSuggestions.innerHTML = '';
   const prefix = currentWord();
   if (prefix.length < 2) return;
 
@@ -237,16 +239,24 @@ function updateSuggestions() {
   }
   matches.sort((a, b) => a.length - b.length || a.localeCompare(b));
 
-  for (const word of matches.slice(0, 6)) {
+  const list = matches.slice(0, 4);
+  for (const word of list) {
+    // Standard button below text area
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'suggestion';
     btn.title = `Complete "${word}"`;
-    btn.innerHTML = `<span class="typed">${prefix}</span><span class="rest">${word.slice(
-      prefix.length
-    )}</span>`;
+    btn.innerHTML = `<span class="typed">${prefix}</span><span class="rest">${word.slice(prefix.length)}</span>`;
     btn.addEventListener('click', () => acceptSuggestion(word));
     ui.suggestions.appendChild(btn);
+
+    // Floating suggestion on video
+    const vBtn = document.createElement('button');
+    vBtn.type = 'button';
+    vBtn.className = 'video-suggestion';
+    vBtn.innerHTML = `<span class="typed">${prefix}</span><span class="rest">${word.slice(prefix.length)}</span>`;
+    vBtn.addEventListener('click', () => acceptSuggestion(word));
+    ui.videoSuggestions.appendChild(vBtn);
   }
 }
 
